@@ -1,0 +1,30 @@
+{
+  "name": "who-is-undercover",
+  "version": "1.0.0",
+  "private": true,
+  "description": "谁是卧底 · 线下多屏看词与线上实时对战",
+  "type": "module",
+  "workspaces": [
+    "shared",
+    "server",
+    "client"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "overrides": {
+    "ws": "^8.23.1"
+  },
+  "scripts": {
+    "dev": "npm run build -w @wodi/shared && concurrently -k -n SERVER,CLIENT -c yellow,cyan \"npm:dev:server\" \"npm:dev:client\"",
+    "dev:server": "npm run dev -w @wodi/server",
+    "dev:client": "npm run dev -w @wodi/client",
+    "build": "npm run build -w @wodi/shared && npm run build -w @wodi/client && npm run build -w @wodi/server",
+    "start": "npm run start -w @wodi/server",
+    "test": "npm run test -w @wodi/server",
+    "typecheck": "npm run build -w @wodi/shared && npm run typecheck -w @wodi/client && npm run typecheck -w @wodi/server"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  }
+}

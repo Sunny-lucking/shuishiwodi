@@ -1,0 +1,17 @@
+node_modules/
+dist/
+*.dist/
+*.local
+.env
+.env.*
+!.env.example
+coverage/
+playwright-report/
+test-results/
+.DS_Store
+Thumbs.db
+*.log
+
+# 本地工作数据与部署脚本（含服务器信息，不入库）
+.workbuddy/
+phone-access-qr.png
