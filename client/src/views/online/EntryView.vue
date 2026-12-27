@@ -2,7 +2,6 @@
 import { AVATAR_PRESETS, type RoomMode } from "@wodi/shared";
 import {
   ArrowRight,
-  CircleHelp,
   DoorOpen,
   Hash,
   Smartphone,
@@ -10,20 +9,19 @@ import {
   Users,
   Wifi
 } from "@lucide/vue";
-import { computed, onMounted, ref } from "vue";
+import { computed, onMounted, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
+import { useAuthStore } from "@peigexing/auth-kit/vue";
 import BaseButton from "@/components/BaseButton.vue";
 import PlayerAvatar from "@/components/PlayerAvatar.vue";
-import TopBar from "@/components/TopBar.vue";
 import { useOnlineStore } from "@/stores/online";
-import { useUiStore } from "@/stores/ui";
 
 const props = defineProps<{ mode: RoomMode }>();
 
 const router = useRouter();
 const route = useRoute();
+const auth = useAuthStore();
 const online = useOnlineStore();
-const ui = useUiStore();
 
 const isOffline = computed(() => props.mode === "offline");
 const mode = ref<"create" | "join">("create");
@@ -31,6 +29,15 @@ const name = ref(online.profileName);
 const code = ref("");
 const error = ref("");
 const avatar = ref(online.profileAvatar);
+
+// 已登录自动填昵称（最多 10 字），未登录由用户自行输入；登录后仍可手动修改
+watch(
+  () => auth.user,
+  (user) => {
+    if (user) name.value = user.name.slice(0, 10);
+  },
+  { immediate: true }
+);
 
 const busy = computed(() =>
   ["create", "join"].includes(online.actionPending ?? "")
@@ -104,14 +111,6 @@ async function submit(): Promise<void> {
 
 <template>
   <main class="page entry">
-    <TopBar :title="isOffline ? '线下开局' : '线上开局'" back-to="/">
-      <template #actions>
-        <button class="icon-btn icon-btn--ghost" type="button" aria-label="玩法" @click="ui.openRules">
-          <CircleHelp :size="20" />
-        </button>
-      </template>
-    </TopBar>
-
     <header class="entry__head anim-up">
       <div class="entry__signal">
         <span />

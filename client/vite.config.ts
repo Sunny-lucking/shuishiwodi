@@ -7,6 +7,8 @@ export default defineConfig({
   base: process.env.VITE_BASE || "/",
   plugins: [vue()],
   resolve: {
+    // 共享登录组件通过 file: 软链引入，强制复用宿主的 vue/pinia 实例
+    dedupe: ["vue", "pinia"],
     alias: {
       "@": fileURLToPath(new URL("./src", import.meta.url))
     }
@@ -15,6 +17,11 @@ export default defineConfig({
     port: 5173,
     host: "0.0.0.0",
     proxy: {
+      // 统一登录接口指向主站（线上由 Nginx 把 /api/ 反代到主站）
+      "/api/auth": {
+        target: process.env.VITE_AUTH_TARGET || "http://127.0.0.1:8787",
+        changeOrigin: true
+      },
       "/api": {
         target: "http://127.0.0.1:3001",
         changeOrigin: true

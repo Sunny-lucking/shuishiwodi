@@ -12,6 +12,9 @@ interface ToastItem {
 export const useUiStore = defineStore("ui", () => {
   const toasts = ref<ToastItem[]>([]);
   const rulesOpen = ref(false);
+  // 房间页由公共顶栏触发、房间组件渲染的弹层状态
+  const roomMenuOpen = ref(false);
+  const leaveConfirmOpen = ref(false);
   let nextId = 1;
 
   function removeToast(id: number): void {
@@ -32,5 +35,14 @@ export const useUiStore = defineStore("ui", () => {
     rulesOpen.value = false;
   }
 
-  return { toasts, rulesOpen, toast, removeToast, openRules, closeRules };
+  return {
+    toasts,
+    rulesOpen,
+    roomMenuOpen,
+    leaveConfirmOpen,
+    toast,
+    removeToast,
+    openRules,
+    closeRules
+  };
 });

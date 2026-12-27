@@ -33,6 +33,7 @@
   --r-md: 12px;
   --r-lg: 16px;
   --r-xl: 20px;
+  --header-h: 56px;
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-top: env(safe-area-inset-top, 0px);
   --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB",
@@ -214,7 +215,7 @@ svg {
 .page {
   position: relative;
   z-index: 1;
-  min-height: 100dvh;
+  min-height: calc(100dvh - var(--header-h));
   padding: 0 20px calc(36px + var(--safe-bottom));
 }
 
@@ -271,59 +272,31 @@ svg {
   background: var(--line);
 }
 
-/* ---------- 顶栏 ---------- */
+/* ---------- 公共头部（@peigexing/auth-kit AppHeader）适配 ---------- */
 
-.topbar {
-  position: sticky;
-  top: 0;
-  z-index: 40;
-  /* 抵消父级 .page 的左右 padding，让顶栏背景横向铺满容器，避免割裂感 */
-  margin: 0 -20px;
-  display: grid;
-  grid-template-columns: 44px 1fr auto;
-  align-items: center;
-  gap: 10px;
-  min-height: 62px;
-  padding: calc(8px + var(--safe-top)) 16px 8px;
-  background: rgba(255, 255, 255, 0.92);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border-bottom: 1px solid var(--line);
+.px-header.wodi-header .px-inner {
+  max-width: 560px;
 }
 
-.topbar--plain {
-  background: var(--paper);
-  backdrop-filter: none;
-  border-bottom-color: transparent;
-}
-
-.topbar__title {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-width: 0;
-  font-size: 13px;
-  font-weight: 800;
-  color: var(--ink);
-}
-
-.topbar__title-text {
-  min-width: 0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.topbar__side {
-  display: flex;
-  align-items: center;
+.px-header.wodi-header--room .px-inner {
   gap: 8px;
-  min-width: 44px;
+  padding: 0 12px;
 }
 
-.topbar__side--end {
-  justify-content: flex-end;
+.px-header.wodi-header--room .px-actions {
+  gap: 6px;
+}
+
+.px-header.wodi-header--room .px-brand {
+  gap: 7px;
+}
+
+/* 房间页窄屏：隐藏副标题与任意门，把空间留给房间号/讨论区/更多操作 */
+@media (max-width: 520px) {
+  .px-header.wodi-header--room .px-sub,
+  .px-header.wodi-header--room .px-explore {
+    display: none;
+  }
 }
 
 .icon-btn {

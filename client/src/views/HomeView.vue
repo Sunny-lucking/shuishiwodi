@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { WORD_PAIRS } from "@wodi/shared";
-import { ArrowRight, CircleHelp, Smartphone, Wifi } from "@lucide/vue";
+import { ArrowRight, Smartphone, Wifi } from "@lucide/vue";
 import { useRouter } from "vue-router";
 import { useUiStore } from "@/stores/ui";
 import BrandMark from "@/components/BrandMark.vue";
@@ -11,17 +11,6 @@ const ui = useUiStore();
 
 <template>
   <main class="home">
-    <header class="home__nav">
-      <BrandMark
-        size="md"
-        subtitle="谁是卧底 · UNDERCOVER PROTOCOL"
-        href="https://123.249.108.2"
-      />
-      <button class="icon-btn" type="button" aria-label="查看玩法" @click="ui.openRules">
-        <CircleHelp :size="20" :stroke-width="1.8" />
-      </button>
-    </header>
-
     <section class="hero">
       <p class="hero__eyebrow">SOCIAL DEDUCTION GAME</p>
       <h1 class="hero__title">谁是<em>卧底</em><span>?</span></h1>
@@ -68,7 +57,7 @@ const ui = useUiStore();
   position: relative;
   display: flex;
   flex-direction: column;
-  min-height: 100dvh;
+  min-height: calc(100dvh - var(--header-h));
   padding: 0 20px calc(16px + var(--safe-bottom));
   background:
     radial-gradient(circle at 85% 6%, rgba(255, 43, 78, 0.12), transparent 30%),
@@ -77,15 +66,8 @@ const ui = useUiStore();
   overflow: hidden;
 }
 
-.home__nav {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: calc(14px + var(--safe-top)) 0 0;
-}
-
 .hero {
-  padding-top: clamp(26px, 6vh, 52px);
+  padding-top: clamp(22px, 5vh, 46px);
   text-align: center;
 }
 .hero__eyebrow {

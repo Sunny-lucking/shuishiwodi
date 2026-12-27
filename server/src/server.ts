@@ -12,6 +12,7 @@ import type {
   ServerToClientEvents
 } from "@wodi/shared";
 import { GameError, RoomManager } from "./room-manager.js";
+import { verifySharedUser, type SharedUser } from "@peigexing/auth-kit/server";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const clientDist = resolve(here, "../../client/dist");
@@ -69,6 +70,13 @@ export function createGameServer(): GameServer {
       ack({ ok: false, error: { code: "SERVER_ERROR", message: "服务器开小差了，请重试" } });
     }
   };
+
+  // 握手时验一次共享登录态：已登录挂 socket.data.user，游客照常连接
+  io.use(async (socket, next) => {
+    const user = await verifySharedUser(socket.request);
+    (socket.data as { user?: SharedUser | null }).user = user;
+    next();
+  });
 
   io.on("connection", (socket: GameSocket) => {
     socket.on("room:create", (input, ack) => {

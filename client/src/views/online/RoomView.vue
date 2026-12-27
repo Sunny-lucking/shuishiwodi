@@ -3,12 +3,9 @@ import type { RoomMode } from "@wodi/shared";
 import {
   ChevronRight,
   CircleHelp,
-  Copy,
   Hash,
   Link2,
   LogOut,
-  MessageCircle,
-  MoreHorizontal,
   VenetianMask,
   WifiOff
 } from "@lucide/vue";
@@ -21,7 +18,6 @@ import ChatSheet from "@/components/online/ChatSheet.vue";
 import GamePanel from "@/components/online/GamePanel.vue";
 import LobbyPanel from "@/components/online/LobbyPanel.vue";
 import ConfirmSheet from "@/components/ConfirmSheet.vue";
-import TopBar from "@/components/TopBar.vue";
 import { copyText } from "@/lib/clipboard";
 import { useOnlineStore } from "@/stores/online";
 import { useUiStore } from "@/stores/ui";
@@ -32,8 +28,6 @@ const online = useOnlineStore();
 const ui = useUiStore();
 
 const booting = ref(true);
-const menuOpen = ref(false);
-const leaveOpen = ref(false);
 
 const code = computed(() => {
   const raw = typeof route.params.code === "string" ? route.params.code : "";
@@ -52,6 +46,8 @@ const inviteLink = computed(
 const room = computed(() => online.room);
 
 onMounted(async () => {
+  ui.roomMenuOpen = false;
+  ui.leaveConfirmOpen = false;
   if (!/^\d{4}$/.test(code.value)) {
     await router.replace(`/${routeMode.value}`);
     return;
@@ -64,6 +60,8 @@ onMounted(async () => {
 });
 
 onBeforeRouteLeave(async () => {
+  ui.roomMenuOpen = false;
+  ui.leaveConfirmOpen = false;
   if (online.room) {
     await online.leaveRoom(true);
   }
@@ -90,27 +88,27 @@ async function copy(value: string, successMessage: string): Promise<void> {
 }
 
 async function copyInvite(): Promise<void> {
-  menuOpen.value = false;
+  ui.roomMenuOpen = false;
   await copy(inviteLink.value, "邀请链接已复制");
 }
 
 async function copyCode(): Promise<void> {
-  menuOpen.value = false;
+  ui.roomMenuOpen = false;
   await copy(code.value, `房间号 ${code.value} 已复制`);
 }
 
 function openRules(): void {
-  menuOpen.value = false;
+  ui.roomMenuOpen = false;
   ui.openRules();
 }
 
 function requestLeave(): void {
-  menuOpen.value = false;
-  leaveOpen.value = true;
+  ui.roomMenuOpen = false;
+  ui.leaveConfirmOpen = true;
 }
 
 async function confirmLeave(): Promise<void> {
-  leaveOpen.value = false;
+  ui.leaveConfirmOpen = false;
   await online.leaveRoom(false);
   await router.replace("/");
 }
@@ -118,38 +116,6 @@ async function confirmLeave(): Promise<void> {
 
 <template>
   <main class="room-page">
-    <TopBar v-if="online.room" title="房间" @back="leaveOpen = true">
-      <template #default>
-        <button class="room-code" type="button" aria-label="复制房间号" @click="copyCode">
-          <span>房间</span>
-          <strong>{{ code }}</strong>
-          <Copy :size="12" />
-        </button>
-      </template>
-      <template #actions>
-        <button
-          v-if="!isOffline"
-          class="icon-btn icon-btn--ghost chat-btn"
-          type="button"
-          aria-label="讨论区"
-          @click="online.openChat"
-        >
-          <MessageCircle :size="19" />
-          <span v-if="online.unreadMessages" class="chat-btn__badge">
-            {{ online.unreadMessages > 9 ? "9+" : online.unreadMessages }}
-          </span>
-        </button>
-        <button
-          class="icon-btn icon-btn--ghost"
-          type="button"
-          aria-label="更多操作"
-          @click="menuOpen = true"
-        >
-          <MoreHorizontal :size="21" />
-        </button>
-      </template>
-    </TopBar>
-
     <div v-if="booting" class="boot">
       <span class="boot__logo"><VenetianMask :size="34" :stroke-width="1.5" /></span>
       <p>正在进入 <strong>{{ code }}</strong> 号房间…</p>
@@ -182,7 +148,7 @@ async function confirmLeave(): Promise<void> {
 
     <ChatSheet v-if="!isOffline" />
 
-    <BottomSheet v-model="menuOpen" title="房间操作">
+    <BottomSheet v-model="ui.roomMenuOpen" title="房间操作">
       <div class="room-menu">
         <button type="button" @click="copyInvite">
           <span class="room-menu__icon"><Link2 :size="17" /></span>
@@ -212,7 +178,7 @@ async function confirmLeave(): Promise<void> {
     </BottomSheet>
 
     <ConfirmSheet
-      v-model="leaveOpen"
+      v-model="ui.leaveConfirmOpen"
       title="离开房间？"
       :description="
         online.isHost && phase !== 'ended'
@@ -229,7 +195,7 @@ async function confirmLeave(): Promise<void> {
 
 <style scoped>
 .room-page {
-  min-height: 100dvh;
+  min-height: calc(100dvh - var(--header-h));
   background:
     radial-gradient(circle at 100% 0%, rgba(22, 163, 74, 0.12), transparent 22%),
     var(--paper);
@@ -237,59 +203,6 @@ async function confirmLeave(): Promise<void> {
 
 .room-content {
   padding: 0 20px;
-}
-
-.room-code {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  min-height: 34px;
-  padding: 0 10px;
-  color: var(--ink);
-  background: var(--paper-warm);
-  border: 1px solid var(--line);
-  border-radius: 999px;
-}
-
-.room-code span {
-  font-size: 9px;
-  font-weight: 700;
-  color: var(--muted);
-}
-
-.room-code strong {
-  font-family: var(--font-display);
-  font-size: 14px;
-  font-weight: 900;
-  letter-spacing: 0.12em;
-}
-
-.room-code svg {
-  color: var(--muted-2);
-}
-
-.chat-btn {
-  position: relative;
-}
-
-.chat-btn__badge {
-  position: absolute;
-  top: -3px;
-  right: -3px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 17px;
-  height: 17px;
-  padding: 0 3px;
-  font-family: var(--font-mono);
-  font-size: 6px;
-  font-weight: 800;
-  color: #fff;
-  background: linear-gradient(135deg, #ff2b4e, #e01f3f);
-  border: 1px solid #fafafb;
-  border-radius: 999px;
-  box-shadow: 0 0 10px rgba(255, 43, 78, 0.4);
 }
 
 .reconnect {
@@ -442,10 +355,6 @@ async function confirmLeave(): Promise<void> {
 @media (max-width: 359px) {
   .room-content {
     padding: 0 16px;
-  }
-
-  .room-code span {
-    display: none;
   }
 }
 </style>
